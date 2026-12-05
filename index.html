@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>콜드 육성 시스템</title>
+<title>나 혼자만 레벨업</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="육성 시스템">
+<meta name="apple-mobile-web-app-title" content="나 혼자만 레벨업">
 <meta name="theme-color" content="#070b14">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -56,7 +56,7 @@ main{max-width:560px;margin:0 auto;padding:calc(var(--sat) + 70px) max(16px,env(
 .tabs .dot{position:relative;display:block;height:24px}
 .tabs .dot i{position:absolute;top:-2px;right:-6px;min-width:16px;height:16px;border-radius:8px;background:var(--coral);color:#fff;font:700 11px/16px "Chakra Petch";font-style:normal;padding:0 4px}
 </style>
-<header class="bar"><div class="in"><h1>콜드 <span>육성 시스템</span></h1><div class="chip">Lv <span id="chipLv" class="num">1</span> <b id="chipR">E</b></div></div></header>
+<header class="bar"><div class="in"><h1>나 혼자만 <span>레벨업</span></h1><div class="chip">Lv <span id="chipLv" class="num">1</span> <b id="chipR">E</b></div></div></header>
 <main>
 
 <div class="tab on" id="t-home">
@@ -411,7 +411,7 @@ function showTab(n){for(const t of document.querySelectorAll('.tab'))t.classList
 try{const st=sessionStorage.getItem('cold-tab');if(st)showTab(st)}catch(e){}
 $('bkCopy').onclick=async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('백업 복사됨','메모 앱 등에 붙여넣어 두세요')}catch(e){$('bkTxt').value=t;$('bkTxt').select();toast('복사 준비','아래 칸의 글자를 직접 복사하세요')}};
 if(window.claude?.use)$('bkFile').hidden=true;
-$('bkFile').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='육성시스템-백업-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();toast('파일 저장','다운로드 폴더를 확인하세요')}catch(e){toast('파일 저장 안 됨','기록 복사를 써주세요')}};
+$('bkFile').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='레벨업-백업-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();toast('파일 저장','다운로드 폴더를 확인하세요')}catch(e){toast('파일 저장 안 됨','기록 복사를 써주세요')}};
 $('bkLoad').onclick=()=>{const v=$('bkTxt').value.trim();if(!v)return;try{const o=JSON.parse(v);if(!o||!o.days)throw 0;load(o);$('bkTxt').value='';changed();toast('불러오기 완료','기록을 복원했어요')}catch(e){toast('불러오기 실패','복사한 기록 전체를 붙여넣었는지 확인하세요')}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key(new Date())!==TODAY)location.reload()});
 try{if('serviceWorker' in navigator&&window.top===window&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js')}catch(e){}

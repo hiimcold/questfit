@@ -1,6 +1,6 @@
 {
-  "name": "콜드 육성 시스템",
-  "short_name": "육성 시스템",
+  "name": "나 혼자만 레벨업",
+  "short_name": "나 혼자만 레벨업",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
