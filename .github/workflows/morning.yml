@@ -20,6 +20,6 @@ jobs:
           node -e "
           const wp=require('web-push');
           wp.setVapidDetails('https://hiimcold.github.io/questfit/',process.env.VAPID_PUBLIC_KEY,process.env.VAPID_PRIVATE_KEY);
-          wp.sendNotification(JSON.parse(process.env.PUSH_SUBSCRIPTION),JSON.stringify({title:'퀘스핏',body:'좋은 아침이에요 :) 아침 공복 몸무게 측정하고 저에게 알려주세요',url:'./#log'}),{TTL:3600})
+          wp.sendNotification(JSON.parse(process.env.PUSH_SUBSCRIPTION),JSON.stringify({title:'퀘스핏',body:'좋은 아침이에요 :) 아침 공복 몸무게 측정하고 저에게 알려주세요',url:'./'}),{TTL:3600})
             .then(r=>console.log('sent',r.statusCode)).catch(e=>{console.error(e.statusCode,e.body);process.exit(1)});
           "

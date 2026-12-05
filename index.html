@@ -98,6 +98,11 @@ main{max-width:560px;margin:0 auto;padding:calc(var(--sat) + 70px) max(16px,env(
 .go{width:100%;min-height:48px;margin-top:12px;border-radius:12px;border:1px solid var(--glow);background:rgba(79,180,255,.12);color:var(--glow);font-weight:700}
 @media(max-width:380px){.ava{width:116px;height:160px}}
 </style>
+<section class="win" aria-label="아침 체중">
+<h2>아침 체중 <small id="mwSub"></small></h2>
+<form class="wform" id="mwForm" style="margin-top:0"><input type="number" inputmode="decimal" id="mwVal" step="0.1" min="30" max="150" placeholder="공복 체중 kg" aria-label="오늘 아침 체중" style="flex:1"><button class="btn" type="submit">기록</button></form>
+<div class="note" id="mwNote"></div>
+</section>
 <section class="win" aria-label="상태창">
 <div class="status">
 <div class="ava"><div id="avaFig"></div><div class="lvb">Lv<b class="num" id="lv">1</b></div></div>
@@ -211,7 +216,7 @@ main{max-width:560px;margin:0 auto;padding:calc(var(--sat) + 70px) max(16px,env(
 <div class="mq"><div class="cur num" id="wCur">59.0<small> kg</small></div><div class="goal" id="wGoal"></div></div>
 <div class="fig"><svg id="wChart" role="img" aria-label="체중 변화와 목표선"></svg></div>
 <form class="wform" id="wForm"><input type="date" id="wDate" aria-label="측정 날짜"><input type="number" inputmode="decimal" id="wVal" step="0.1" min="30" max="150" placeholder="kg" aria-label="체중"><button class="btn" type="submit">기록</button></form>
-<div class="note">매주 일요일 아침, 화장실 다녀온 뒤 공복으로 재기. 같은 날짜로 다시 기록하면 덮어써요.</div>
+<div class="note">매일 아침 공복 체중은 홈 화면에서 기록해요. 지난 날짜를 고치거나 빠진 날을 넣을 때 여기서 기록하세요.</div>
 </section>
 <section class="win" aria-label="인바디">
 <h2>인바디 <small>목표 골격근 31kg · 체지방 15% 이하</small></h2>
@@ -274,7 +279,7 @@ const dayPlan=k=>{const w=parse(k).getDay();return w===6?{t:'U',req:1}:w===0?{t:
 const quests=k=>{
 const p=dayPlan(k),q=[
 ['b','아침','07:00 간계밥, 김, 사과, 두유',10,1,'식단'],['l','점심 도시락','12:00 밥 300g, 닭 2, 채소, 계란 2',10,1,'식단'],['s','간식','15:00 견과류 30g + 프로틴',10,1,'식단'],['d','저녁','18:00 밥 200g + 닭가슴살',10,1,'식단'],['n','밤 쉐이크','프로틴 + 두유 + 바나나',10,1,'식단'],
-['w','물 1.5L','운동한 날은 2L',10,1,'생활'],['z','11시 전 취침','어젯밤 기준, 야근한 날은 11시 반',15,1,'생활'],['u','6시 반 기상','주말 포함',15,1,'생활']];
+['g','공복 체중 기록','일어나서 화장실 다녀온 뒤 · 아래 홈 화면에서 입력',10,1,'생활'],['w','물 1.5L','운동한 날은 2L',10,1,'생활'],['z','11시 전 취침','어젯밤 기준, 야근한 날은 11시 반',15,1,'생활'],['u','6시 반 기상','주말 포함',15,1,'생활']];
 if(p.t)q.push(['x',(p.req?'':'')+R[p.t].n+' 완료',p.req?'오늘의 필수 훈련':'7시 반 퇴근한 날만, 8시 반 전 시작',50,p.req,'훈련']);
 else q.push(['r','스트레칭 10분','휴식일 회복 퀘스트',10,0,'생활']);
 return q.map(([id,t,sub,xp,req,g])=>({id,t,sub,xp,req,g}));
@@ -326,7 +331,7 @@ $('xpNow').textContent=L.rest+' / '+L.next+' XP';$('xpTot').textContent='누적 
 $('streakT').textContent=sk?sk+'일 연속':'';
 const got=BADGES().filter(x=>x[1]);$('title').textContent=got.length?'칭호: '+got[got.length-1][0]:'칭호 없음 · 첫 퀘스트를 깨보세요';
 const ws=wSorted(),cw=ws.length?ws[ws.length-1].w:W0,dw=cw-W0;
-$('sW').textContent=cw.toFixed(1);setSub('sWs',(dw>=0?'+':'')+dw.toFixed(1)+'kg · 목표 65',dw>0?'up':dw<0?'dn':'');
+const a7=avg7(TODAY);$('sW').textContent=cw.toFixed(1);setSub('sWs',(a7?'7일 평균 '+a7.toFixed(1)+' · ':'')+(dw>=0?'+':'')+dw.toFixed(1)+'kg',dw>0?'up':dw<0?'dn':'');
 let gd=0,gn=0,gk=addD(TODAY,-6);while(gk<=TODAY){if(gk>=START){const gi=dayInfo(gk);gd+=gi.done;gn+=gi.need}gk=addD(gk,1)}
 const gp=gn?Math.round(100*gd/gn):0;$('sG').textContent=gp+'%';setSub('sGs','최근 7일 '+gd+'/'+gn,gp>=80?'up':gp<50&&gn?'dn':'');
 const ib=[...S.inbody].sort((a,c)=>a.d<c.d?-1:1),li=ib[ib.length-1],old=li&&(parse(TODAY)-parse(li.d))/864e5>45;
@@ -337,7 +342,7 @@ const y=addD(TODAY,-1),yi=dayInfo(y);
 $('warn').innerHTML=(y>=START&&!yi.all&&yi.need)?'<div class="warn">경고: 어제 필수 퀘스트 '+(yi.need-yi.done)+'개 미완료. 연속 기록이 끊겼어요. 오늘 전부 깨서 다시 시작하세요.</div>':'';
 if(lastLv!==null&&L.l>lastLv&&!rUp)toast('레벨 업!','Lv '+L.l+' · 랭크 '+rankOf(L.l));
 lastLv=L.l;
-$('chipLv').textContent=L.l;$('chipR').textContent=rankOf(L.l);renderToday();
+renderMorning();$('chipLv').textContent=L.l;$('chipR').textContent=rankOf(L.l);renderToday();
 renderQuests();renderWorkout();renderWeight();renderHeat();
 }
 function renderToday(){const k=TODAY<START?START:TODAY,d=parse(k),i=dayInfo(k),dd=S.days[k]||{q:{}},p=dayPlan(k);
@@ -347,6 +352,11 @@ $('tdWk').textContent=p.t?(R[p.t].n+(p.req?'':' (선택)')):'휴식일';
 const left=quests(k).filter(q=>q.req&&!dd.q[q.id]);
 $('tdNext').innerHTML=left.length?left.slice(0,3).map(q=>{const m=/^\d\d:\d\d/.exec(q.sub);return '<dt>'+(m?m[0]:'오늘')+'</dt><dd>'+esc(q.t)+'</dd>'}).join(''):'<dt>완료</dt><dd>오늘 필수 퀘스트를 모두 깼어요</dd>';
 const b=$('qBadge');if(k===TODAY&&left.length){b.hidden=false;b.textContent=left.length}else b.hidden=true}
+function avg7(k){const lo=addD(k,-6),v=S.weights.filter(w=>w.d>=lo&&w.d<=k).map(w=>w.w);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+function renderMorning(){const t=S.weights.find(w=>w.d===TODAY),ws=wSorted().filter(w=>w.d<TODAY),prev=ws[ws.length-1],a=avg7(TODAY);
+$('mwSub').textContent=t?'오늘 기록 완료':'아직 기록 전';$('mwSub').style.color=t?'var(--mint)':'';
+$('mwVal').placeholder=t?t.w.toFixed(1)+'kg 기록됨':'공복 체중 kg';
+$('mwNote').textContent=t?('오늘 '+t.w.toFixed(1)+'kg'+(prev?' · 지난 기록보다 '+((t.w-prev.w)>=0?'+':'')+(t.w-prev.w).toFixed(1)+'kg':'')+(a?' · 7일 평균 '+a.toFixed(1)+'kg':'')):'매일 재되, 하루 차이보다 7일 평균을 보세요. 수분 때문에 하루 0.5~1kg은 오르내려요.'}
 function renderQuests(){
 const d=parse(view),qs=quests(view),dd=S.days[view]||{q:{}},i=dayInfo(view);
 $('dlabel').innerHTML=esc((d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')')+'<small>'+(view===TODAY?'오늘':view<TODAY?'지난 날 · 수정 가능':view===START?'시작일 · 내일부터 기록돼요':'미래')+'</small>';
@@ -383,7 +393,7 @@ let g='';for(let v=Math.ceil(lo);v<=hi;v+=(W<520?2:1))g+='<line x1="'+m.l+'" x2=
 g+='<line x1="'+x(W_START)+'" y1="'+y(W0)+'" x2="'+x(GOAL_D)+'" y2="'+y(WG)+'" stroke="#ffd66b" stroke-dasharray="5 5" stroke-width="2"/>';
 g+='<text x="'+(W-m.r)+'" y="'+(y(WG)-8)+'" text-anchor="end" style="fill:#ffd66b">목표 65</text>';
 ['2026-12-01','2027-01-01','2027-02-01'].forEach((k,i)=>{g+='<text x="'+x(k)+'" y="'+(H-6)+'" text-anchor="middle">'+['12월','1월','2월'][i]+'</text>'});
-if(ws.length){g+='<polyline fill="none" stroke="#4fb4ff" stroke-width="3" points="'+ws.map(w=>x(w.d)+','+y(w.w)).join(' ')+'" style="filter:drop-shadow(0 0 4px #4fb4ff)"/>';g+=ws.map(w=>'<circle cx="'+x(w.d)+'" cy="'+y(w.w)+'" r="4" fill="#070b14" stroke="#4fb4ff" stroke-width="2"/>').join('')}
+if(ws.length){g+='<polyline fill="none" stroke="#4fb4ff" stroke-opacity=".35" stroke-width="1.5" points="'+ws.map(w=>x(w.d)+','+y(w.w)).join(' ')+'"/>';g+=ws.map(w=>'<circle cx="'+x(w.d)+'" cy="'+y(w.w)+'" r="3" fill="#4fb4ff" opacity=".6"/>').join('');g+='<polyline fill="none" stroke="#4fb4ff" stroke-width="3" points="'+ws.map(w=>x(w.d)+','+y(avg7(w.d))).join(' ')+'" style="filter:drop-shadow(0 0 4px #4fb4ff)"/>';g+='<text x="'+(m.l+4)+'" y="'+(m.t+12)+'">굵은 선: 7일 평균</text>'}
 s.innerHTML=g};
 drawW();
 }
@@ -409,8 +419,10 @@ document.addEventListener('change',e=>{const w=e.target.closest('[data-ew]');if(
 $('prev').onclick=()=>{if(view>START){view=addD(view,-1);render()}};
 $('next').onclick=()=>{if(view<(TODAY<START?START:TODAY)){view=addD(view,1);render()}};
 $('wDate').value=TODAY;
+$('mwForm').onsubmit=e=>{e.preventDefault();const v=parseFloat($('mwVal').value);if(!(v>30&&v<150))return;
+S.weights=S.weights.filter(w=>w.d!==TODAY);S.weights.push({d:TODAY,w:Math.round(v*10)/10});if(TODAY>=START)day(TODAY).q.g=1;$('mwVal').value='';$('mwVal').blur();changed();toast('아침 체중 기록',v.toFixed(1)+'kg'+(TODAY>=START?' · +10 XP':''))};
 $('wForm').onsubmit=e=>{e.preventDefault();const v=parseFloat($('wVal').value),d=$('wDate').value;if(!d||!(v>30&&v<150))return;
-S.weights=S.weights.filter(w=>w.d!==d);S.weights.push({d,w:Math.round(v*10)/10});$('wVal').value='';changed();toast('체중 기록',v.toFixed(1)+'kg')};
+S.weights=S.weights.filter(w=>w.d!==d);S.weights.push({d,w:Math.round(v*10)/10});if(d>=START&&d<=TODAY)day(d).q.g=1;$('wVal').value='';changed();toast('체중 기록',v.toFixed(1)+'kg')};
 $('ibDate').value=TODAY;
 $('ibForm').onsubmit=e=>{e.preventDefault();const m=parseFloat($('ibM').value),f=parseFloat($('ibF').value),d=$('ibDate').value;if(!d||!(m>10&&m<60)||!(f>2&&f<50))return;
 S.inbody=S.inbody.filter(x=>x.d!==d);S.inbody.push({d,m:Math.round(m*10)/10,f:Math.round(f*10)/10});$('ibM').value='';$('ibF').value='';changed();toast('인바디 기록','골격근 '+m.toFixed(1)+'kg · 체지방 '+f.toFixed(1)+'%')};
