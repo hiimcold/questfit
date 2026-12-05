@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>콜드 육성 시스템</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="육성 시스템">
+<meta name="theme-color" content="#070b14">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday game: a training log that behaves like an RPG status window
+   IDEA a phone game's home screen: status window up top, quests, training and records behind a bottom tab bar
+   PICTURE the player avatar that changes body and aura by rank, beside level and XP
+   COLOUR deep night ground in both themes, electric blue glow, mint for cleared, coral for warnings, gold for rank
+   TYPE Black Han Sans for titles, Chakra Petch for numbers, Noto Sans KR for text
+   LAYOUT one phone-width column at every size, fixed top bar and bottom tab bar with safe areas */
+:root{color-scheme:dark;--bg:#070b14;--panel:#0d1424;--edge:#1f3a66;--ink:#e8f0ff;--dim:#8ea3c4;--glow:#4fb4ff;--mint:#6dffb4;--coral:#ff6b7f;--gold:#ffd66b;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{background:radial-gradient(900px 500px at 20% -10%,#12305a 0,transparent 60%),radial-gradient(700px 400px at 110% 10%,#1a1745 0,transparent 55%),var(--bg);background-attachment:fixed;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+.num{font-family:"Chakra Petch",monospace;font-variant-numeric:tabular-nums}
+h1,h2{font-family:"Black Han Sans",sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(var(--sat) + 10px) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:rgba(7,11,20,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #14233f}
+.bar .in{max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar h1{font-size:22px}
+.bar h1 span{color:var(--glow)}
+.chip{display:flex;align-items:center;gap:6px;font:700 14px "Chakra Petch";border:1px solid var(--edge);border-radius:999px;padding:4px 12px;background:#0a1222}
+.chip b{color:var(--gold)}
+main{max-width:560px;margin:0 auto;padding:calc(var(--sat) + 70px) max(16px,env(safe-area-inset-right)) calc(var(--sab) + 92px) max(16px,env(safe-area-inset-left))}
+.tab{display:none;gap:16px}
+.tab.on{display:grid;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.win{background:linear-gradient(180deg,rgba(79,180,255,.08),rgba(79,180,255,.02)),var(--panel);border:1px solid var(--edge);border-radius:16px;padding:16px;box-shadow:0 0 0 1px rgba(79,180,255,.08) inset,0 0 24px rgba(79,180,255,.10)}
+.win h2{font-size:21px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.win h2 small{font:500 13px "Noto Sans KR",sans-serif;color:var(--dim)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(9,14,26,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid #14233f;padding:6px max(8px,env(safe-area-inset-right)) calc(var(--sab) + 6px) max(8px,env(safe-area-inset-left))}
+.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;padding:6px 0;min-height:54px;font-size:12px;color:var(--dim)}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--glow)}
+.tabs button.on svg{filter:drop-shadow(0 0 6px rgba(79,180,255,.7))}
+.tabs .dot{position:relative;display:block;height:24px}
+.tabs .dot i{position:absolute;top:-2px;right:-6px;min-width:16px;height:16px;border-radius:8px;background:var(--coral);color:#fff;font:700 11px/16px "Chakra Petch";font-style:normal;padding:0 4px}
+</style>
+<header class="bar"><div class="in"><h1>콜드 <span>육성 시스템</span></h1><div class="chip">Lv <span id="chipLv" class="num">1</span> <b id="chipR">E</b></div></div></header>
+<main>
+
+<div class="tab on" id="t-home">
+<style>
+.status{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.ava{position:relative;width:140px;height:190px;border-radius:12px;background:radial-gradient(circle at 50% 60%,#13213d,#080d18 70%);border:1px solid var(--edge);overflow:hidden}
+.ava svg{position:absolute;inset:0;width:100%;height:100%}
+.ava .lvb{position:absolute;left:8px;top:6px;font-size:13px;color:var(--dim)}
+.ava .lvb b{display:block;font:700 32px/1 "Chakra Petch";color:var(--ink)}
+.aura{animation:pulse 3s ease-in-out infinite;transform-origin:60px 100px}
+@keyframes pulse{50%{opacity:.55;transform:scale(1.06)}}
+.rank{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);flex-wrap:wrap}
+.rank b{font:700 22px "Chakra Petch";color:var(--gold);border:1px solid var(--gold);border-radius:6px;padding:0 9px;text-shadow:0 0 10px rgba(255,214,107,.5)}
+.ttl{font-size:15px;color:var(--glow);margin:6px 0 10px}
+.xpbar{height:10px;border-radius:6px;background:#0a1222;border:1px solid var(--edge);overflow:hidden}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#2f7fff,var(--glow));box-shadow:0 0 12px var(--glow);transition:width .6s}
+.xpt{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-top:4px}
+.next{font-size:13px;color:var(--dim);margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.st{background:#0a1222;border:1px solid var(--edge);border-radius:12px;padding:10px 8px;text-align:center}
+.st span{display:block;font-size:13px;color:var(--dim)}
+.st b{font-size:24px;display:block;line-height:1.2}
+.st em{display:block;font-style:normal;font-size:12px;color:var(--dim);line-height:1.3;margin-top:2px}
+.st em.up{color:var(--mint)}.st em.dn{color:var(--coral)}
+.gal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:14px}
+.gal div{text-align:center;font:12px "Chakra Petch";color:var(--dim);background:#0a1222;border:1px solid #16264a;border-radius:8px;padding:4px 0 2px}
+.gal svg{width:100%;height:52px;display:block}
+.gal .lock{opacity:.3;filter:grayscale(1)}
+.gal .cur{border-color:var(--glow);color:var(--ink)}
+.warn{margin-top:14px;border:1px solid var(--coral);color:var(--coral);background:rgba(255,107,127,.08);border-radius:10px;padding:10px 12px;font-size:14px}
+.today .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.today .big{font:700 40px/1 "Chakra Petch"}
+.today .big small{font-size:16px;color:var(--dim)}
+.pbar{height:8px;border-radius:6px;background:#0a1222;border:1px solid var(--edge);overflow:hidden;margin:10px 0}
+.pbar i{display:block;height:100%;background:var(--mint);transition:width .4s}
+.upn{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}
+.upn dt{font:700 15px "Chakra Petch";color:var(--glow)}
+.upn dd{margin:0}
+.go{width:100%;min-height:48px;margin-top:12px;border-radius:12px;border:1px solid var(--glow);background:rgba(79,180,255,.12);color:var(--glow);font-weight:700}
+@media(max-width:380px){.ava{width:116px;height:160px}}
+</style>
+<section class="win" aria-label="상태창">
+<div class="status">
+<div class="ava"><div id="avaFig"></div><div class="lvb">Lv<b class="num" id="lv">1</b></div></div>
+<div>
+<div class="rank">랭크 <b id="rank">E</b> <span id="streakT" class="num"></span></div>
+<div class="ttl" id="title">칭호 없음</div>
+<div class="xpbar"><i id="xpFill" style="width:0"></i></div>
+<div class="xpt num"><span id="xpNow">0 / 100 XP</span><span id="xpTot">누적 0 XP</span></div>
+<div class="next" id="nextR"></div>
+</div>
+</div>
+<div class="stats">
+<div class="st"><span>체중</span><b class="num" id="sW">59.0</b><em id="sWs"></em></div>
+<div class="st"><span>근성</span><b class="num" id="sG">0%</b><em id="sGs"></em></div>
+<div class="st"><span>골격근량</span><b class="num" id="sM">-</b><em id="sMs"></em></div>
+<div class="st"><span>체지방률</span><b class="num" id="sF">-</b><em id="sFs"></em></div>
+</div>
+<div class="gal" id="gal" aria-label="랭크별 모습"></div>
+<div id="warn"></div>
+</section>
+<section class="win today" aria-label="오늘">
+<h2>오늘 <small id="tdDate"></small></h2>
+<div class="row"><div class="big" id="tdNum">0<small> / 9</small></div><div id="tdWk" style="text-align:right;color:var(--dim);font-size:14px"></div></div>
+<div class="pbar"><i id="tdBar" style="width:0"></i></div>
+<dl class="upn" id="tdNext"></dl>
+<button class="go" data-go="quest">퀘스트 열기</button>
+</section>
+</div>
+
+<div class="tab" id="t-quest">
+<style>
+.dnav{display:flex;align-items:center;gap:8px}
+.dnav button{width:44px;height:44px;border-radius:10px;border:1px solid var(--edge);background:#0a1222;font-size:20px}
+.dnav button:focus-visible,.q:focus-visible,.btn:focus-visible,.tabs button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.dlabel{flex:1;text-align:center;font-weight:700}
+.dlabel small{display:block;color:var(--dim);font-weight:400;font-size:13px}
+.ql{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.q{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:#0a1222;border:1px solid var(--edge);border-radius:12px;padding:10px 12px;min-height:56px;transition:border-color .2s,background .2s}
+.q:active{transform:scale(.985)}
+.q .bx{width:24px;height:24px;border:2px solid var(--glow);border-radius:6px;display:grid;place-content:center;font-weight:700;color:#04121f}
+.q.on{border-color:var(--mint);background:rgba(109,255,180,.07)}
+.q.on .bx{background:var(--mint);border-color:var(--mint)}
+.q.on .bx::after{content:"✓"}
+.q .t{font-weight:500}
+.q .t small{display:block;color:var(--dim);font-size:13px;font-weight:400}
+.q .xp{font:700 14px "Chakra Petch";color:var(--glow);white-space:nowrap}
+.q.opt .xp::before{content:"선택 ";font:400 12px "Noto Sans KR";color:var(--dim)}
+.qhead{font-size:13px;color:var(--dim);margin:14px 0 0}
+.clear{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:14px;text-align:center;border:1px dashed var(--edge);color:var(--dim)}
+.clear.ok{border-style:solid;border-color:var(--mint);color:var(--mint)}
+</style>
+<section class="win" aria-label="일일 퀘스트">
+<h2>일일 퀘스트 <small id="qcount"></small></h2>
+<div class="dnav"><button id="prev" aria-label="이전 날">‹</button><div class="dlabel" id="dlabel"></div><button id="next" aria-label="다음 날">›</button></div>
+<div id="quests"></div>
+<div class="clear" id="clear"></div>
+</section>
+</div>
+
+<div class="tab" id="t-train">
+<style>
+.ex{display:grid;grid-template-columns:minmax(0,1fr) 88px 44px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #16264a}
+.ex:first-of-type{border-top:0}
+.ex .n{font-weight:500}
+.ex .n small{display:block;color:var(--dim);font-size:13px;font-weight:400}
+.ex input,.wform input,.bk textarea{border-radius:8px;border:1px solid var(--edge);background:#0a1222;color:var(--ink);font:16px "Chakra Petch"}
+.ex input{width:100%;height:44px;padding:0 8px;text-align:right}
+.ex input:focus,.wform input:focus,.bk textarea:focus{outline:2px solid var(--glow)}
+.tick{width:44px;height:44px;border-radius:8px;border:1px solid var(--edge);background:#0a1222;font-weight:700}
+.tick.on{background:var(--mint);border-color:var(--mint);color:#04121f}
+.wsel{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--edge);background:#0a1222}
+.btn.on{border-color:var(--glow);color:var(--glow);box-shadow:0 0 10px rgba(79,180,255,.25)}
+.rest{color:var(--dim);font-size:15px;margin:0}
+.note{font-size:13px;color:var(--dim);margin-top:10px}
+</style>
+<section class="win" aria-label="훈련">
+<h2>훈련 <small id="wkSub"></small></h2>
+<div class="note" id="wkDay" style="margin:0 0 6px"></div>
+<div id="workout"></div>
+</section>
+</div>
+
+<div class="tab" id="t-log">
+<style>
+.mq{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mq .cur{font-size:40px;font-weight:700;line-height:1}
+.mq .cur small{font-size:16px;color:var(--dim)}
+.mq .goal{color:var(--dim);font-size:14px;text-align:right}
+.fig{position:relative;height:200px;margin-top:10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px "Chakra Petch";fill:var(--dim)}
+.wform{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.wform input{height:44px;padding:0 10px}
+.wform input[type=number]{width:104px}
+.wform input[type=date]{flex:1 1 140px}
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.heat .h{aspect-ratio:1;border-radius:6px;background:#0a1222;border:1px solid #16264a;display:grid;place-content:center;font:12px "Chakra Petch";color:var(--dim)}
+.heat .wd{aspect-ratio:auto;background:none;border:0;font:12px "Noto Sans KR"}
+.heat .today{outline:2px solid var(--glow)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.bd{font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid #1d2c4d;color:#4d5f80}
+.bd.on{border-color:var(--gold);color:var(--gold)}
+.bk textarea{width:100%;height:90px;padding:8px;font-size:13px;margin-top:8px}
+.bk .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.save{font-size:13px;color:var(--dim);margin-top:8px}
+</style>
+<section class="win" aria-label="메인 퀘스트">
+<h2>메인 퀘스트 <small>2/28까지 65kg</small></h2>
+<div class="mq"><div class="cur num" id="wCur">59.0<small> kg</small></div><div class="goal" id="wGoal"></div></div>
+<div class="fig"><svg id="wChart" role="img" aria-label="체중 변화와 목표선"></svg></div>
+<form class="wform" id="wForm"><input type="date" id="wDate" aria-label="측정 날짜"><input type="number" inputmode="decimal" id="wVal" step="0.1" min="30" max="150" placeholder="kg" aria-label="체중"><button class="btn" type="submit">기록</button></form>
+<div class="note">매주 일요일 아침, 화장실 다녀온 뒤 공복으로 재기. 같은 날짜로 다시 기록하면 덮어써요.</div>
+</section>
+<section class="win" aria-label="인바디">
+<h2>인바디 <small>목표 골격근 31kg · 체지방 15% 이하</small></h2>
+<form class="wform" id="ibForm" style="margin-top:0"><input type="date" id="ibDate" aria-label="인바디 측정 날짜"><input type="number" inputmode="decimal" id="ibM" step="0.1" min="10" max="60" placeholder="골격근" aria-label="골격근량 kg"><input type="number" inputmode="decimal" id="ibF" step="0.1" min="2" max="50" placeholder="체지방%" aria-label="체지방률"><button class="btn" type="submit">기록</button></form>
+<div class="note">4~6주마다 한 번이면 충분해요.</div>
+</section>
+<section class="win" aria-label="기록">
+<h2>최근 5주 <small id="heatSub"></small></h2>
+<div class="heat" id="heat"></div>
+<div class="badges" id="badges"></div>
+</section>
+<section class="win bk" aria-label="백업">
+<h2>백업 <small>폰을 바꾸거나 데이터를 지우기 전에</small></h2>
+<div class="row"><button class="btn" id="bkCopy" type="button">기록 복사</button><button class="btn" id="bkFile" type="button">파일로 저장</button><button class="btn" id="bkLoad" type="button">붙여넣은 기록 불러오기</button></div>
+<textarea id="bkTxt" placeholder="복사해 둔 기록을 여기에 붙여넣고 불러오기를 누르세요" aria-label="백업 기록"></textarea>
+<div class="save" id="save">불러오는 중…</div>
+</section>
+</div>
+</main>
+
+<nav class="tabs" aria-label="메뉴"><div class="in">
+<button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
+<button data-tab="quest"><span class="dot"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><i id="qBadge" hidden></i></span>퀘스트</button>
+<button data-tab="train"><svg viewBox="0 0 24 24"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg>훈련</button>
+<button data-tab="log"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 16l4-5 4 3 5-7"/></svg>기록</button>
+</div></nav>
+
+<style>
+.toast{position:fixed;left:50%;top:calc(var(--sat) + 16px);transform:translate(-50%,-160%);background:var(--panel);border:1px solid var(--glow);border-radius:14px;padding:14px 20px;box-shadow:0 0 30px rgba(79,180,255,.45);transition:transform .45s cubic-bezier(.2,1.4,.4,1);z-index:9;text-align:center;max-width:calc(100vw - 32px)}
+.toast.show{transform:translate(-50%,0)}
+.toast b{display:block;font:400 26px "Black Han Sans";color:var(--glow)}
+.toast .tf{width:90px;height:120px;display:block;margin:6px auto 0}
+.toast .tf svg{width:100%;height:100%}
+</style>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const START='2026-12-06',W_START='2026-11-29',GOAL_D='2027-02-28',W0=59,WG=65,THREE_SET='2026-12-14';
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WD=['일','월','화','수','목','금','토'];
+const TODAY=key(new Date());
+const R={
+U:{n:'토요일 상체',ex:[['덤벨 벤치프레스',3,'8~12','8~10kg'],['랫풀다운',3,'8~12','25~30kg'],['덤벨 숄더프레스',3,'8~12','5~7kg'],['원암 덤벨 로우',3,'10~12','10~12kg'],['덤벨 컬',2,'10~12','5~7kg'],['덤벨 오버헤드 익스텐션',2,'10~12','6~8kg']]},
+L:{n:'일요일 하체',ex:[['스미스머신 스쿼트',3,'8~12','봉 포함 20~30kg'],['덤벨 루마니안 데드리프트',3,'8~12','10~12kg'],['레그프레스',3,'10~12','40~60kg'],['카프레이즈',2,'15','맨몸'],['벤치 레그레이즈',2,'10~12','맨몸']]},
+A:{n:'평일 A 전신',ex:[['고블릿 스쿼트',3,'10','10~12kg'],['덤벨 벤치프레스',3,'10','8~10kg'],['원암 덤벨 로우',3,'10','10~12kg'],['덤벨 숄더프레스',2,'10','5~7kg']]},
+B:{n:'평일 B 전신',ex:[['덤벨 루마니안 데드리프트',3,'10','10~12kg'],['랫풀다운',3,'10','25~30kg'],['덤벨 숄더프레스',3,'10','5~7kg'],['덤벨 컬',2,'12','5~7kg']]}
+};
+const dayPlan=k=>{const w=parse(k).getDay();return w===6?{t:'U',req:1}:w===0?{t:'L',req:1}:(w>=2&&w<=4)?{t:'A',req:0,alt:1}:{t:null}};
+const quests=k=>{
+const p=dayPlan(k),q=[
+['b','아침','07:00 간계밥, 김, 사과, 두유',10,1,'식단'],['l','점심 도시락','12:00 밥 300g, 닭 2, 채소, 계란 2',10,1,'식단'],['s','간식','15:00 견과류 30g + 프로틴',10,1,'식단'],['d','저녁','18:00 밥 200g + 닭가슴살',10,1,'식단'],['n','밤 쉐이크','프로틴 + 두유 + 바나나',10,1,'식단'],
+['w','물 1.5L','운동한 날은 2L',10,1,'생활'],['z','11시 전 취침','어젯밤 기준, 야근한 날은 11시 반',15,1,'생활'],['u','6시 반 기상','주말 포함',15,1,'생활']];
+if(p.t)q.push(['x',(p.req?'':'')+R[p.t].n+' 완료',p.req?'오늘의 필수 훈련':'7시 반 퇴근한 날만, 8시 반 전 시작',50,p.req,'훈련']);
+else q.push(['r','스트레칭 10분','휴식일 회복 퀘스트',10,0,'생활']);
+return q.map(([id,t,sub,xp,req,g])=>({id,t,sub,xp,req,g}));
+};
+const IB0={d:'2025-10-07',m:29.9,f:12.0};
+let S={v:1,days:{},weights:[],inbody:[]};
+const setSub=(id,t,c)=>{const e=document.getElementById(id);e.textContent=t;e.className=c||''};
+let view=TODAY<START?START:TODAY,dbRef=null,saveT=null,mode='local';
+const day=k=>S.days[k]||(S.days[k]={q:{},wk:{}});
+const dayInfo=k=>{const d=S.days[k],qs=quests(k),req=qs.filter(q=>q.req);let xp=0,done=0;
+if(d)for(const q of qs)if(d.q[q.id]){xp+=q.xp;if(q.req)done++}
+const all=req.length&&done===req.length;if(all)xp+=30;return{xp,done,need:req.length,all,ratio:req.length?done/req.length:0}};
+const need=l=>100+20*(l-1);
+const lvOf=t=>{let l=1;while(t>=need(l)){t-=need(l);l++}return{l,rest:t,next:need(l)}};
+const rankOf=l=>l>=50?'S':l>=35?'A':l>=20?'B':l>=10?'C':l>=5?'D':'E';
+const RK=[['E',1,'#8a9bbd','수련생'],['D',5,'#6dffb4','각성자'],['C',10,'#4fb4ff','단련자'],['B',20,'#a78bff','강화자'],['A',35,'#ffd66b','정예'],['S',50,'#ff5c7a','최강자']];
+const fig=(i,big)=>{const[,,c]=RK[i],sw=15+i*2.4,aw=6.5+i*1.3,lw=8.5+i*1.1,wa=10+i*.7,id='g'+i+(big?'b':'s');
+const L=(x1,y1,x2,y2,x3,y3,w,col)=>'<polyline points="'+x1+','+y1+' '+x2+','+y2+' '+x3+','+y3+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
+const body=(col,ex)=>[-1,1].map(s=>L(60+s*sw,52,60+s*(sw+3+i*.8),78,60+s*(sw+1+i*.4),100,aw+ex,col)+L(60+s*6,100,60+s*8.5,128,60+s*9.5,150,lw+ex,col)).join('')
++'<path d="M'+(60-sw-ex/2)+' '+(48-ex/2)+' Q60 '+(42-ex/2)+' '+(60+sw+ex/2)+' '+(48-ex/2)+' L'+(60+wa+ex/2)+' 94 L'+(60+wa+1+ex/2)+' '+(104+ex/2)+' L'+(60-wa-1-ex/2)+' '+(104+ex/2)+' L'+(60-wa-ex/2)+' 94 Z" fill="'+col+'" stroke="'+col+'" stroke-width="'+(4+ex)+'" stroke-linejoin="round"/>'
++'<rect x="'+(56-ex/2)+'" y="'+(38-ex/2)+'" width="'+(8+ex)+'" height="'+(10+ex)+'" fill="'+col+'"/><circle cx="60" cy="30" r="'+(10+ex/2)+'" fill="'+col+'"/>';
+let s='<svg viewBox="0 0 120 160" aria-hidden="true"><defs><radialGradient id="'+id+'"><stop offset="0" stop-color="'+c+'" stop-opacity=".55"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient></defs>';
+s+='<ellipse class="'+(big?'aura':'')+'" cx="60" cy="88" rx="'+(40+i*4)+'" ry="'+(62+i*3)+'" fill="url(#'+id+')"/>';
+if(i>=4)for(let r=0;r<12;r++){const a=r*30*Math.PI/180;s+='<line x1="'+(60+Math.cos(a)*44)+'" y1="'+(88+Math.sin(a)*58)+'" x2="'+(60+Math.cos(a)*(52+i*2))+'" y2="'+(88+Math.sin(a)*(68+i*2))+'" stroke="'+c+'" stroke-width="2" stroke-linecap="round" opacity=".7"/>'}
+s+='<ellipse cx="60" cy="154" rx="'+(22+i*2)+'" ry="4" fill="#000" opacity=".5"/>'+body(c,3)+body('#0b1222',0);
+s+='<path d="M'+(60-sw+3)+' 50 Q60 46 '+(60+sw-3)+' 50" fill="none" stroke="'+c+'" stroke-width="1.2" opacity=".6"/>';
+if(i>=2)s+='<circle cx="56" cy="29" r="1.6" fill="'+c+'"/><circle cx="64" cy="29" r="1.6" fill="'+c+'"/>';
+if(i===5)s+='<path d="M50 18 L53 10 L57 16 L60 7 L63 16 L67 10 L70 18 Z" fill="'+c+'"/>';
+return s+'</svg>'};
+const rIdx=l=>RK.reduce((a,r,i)=>l>=r[1]?i:a,0);
+let lastR=null;
+const totals=()=>{let xp=0,wk=0,meals=0,sleep=0,perfect=0;for(const k in S.days){if(k>TODAY||k<START)continue;const i=dayInfo(k),q=S.days[k].q;xp+=i.xp;if(q.x)wk++;meals+=['b','l','s','d','n'].filter(x=>q[x]).length;sleep+=(q.z?1:0)+(q.u?1:0);if(i.all)perfect++}return{xp,wk,meals,sleep,perfect}};
+const streak=()=>{let k=TODAY,n=0;if(!dayInfo(k).all)k=addD(k,-1);while(k>=START&&dayInfo(k).all){n++;k=addD(k,-1)}return n};
+const best=()=>{let k=START,n=0,b=0;while(k<=TODAY){if(dayInfo(k).all){n++;b=Math.max(b,n)}else n=0;k=addD(k,1)}return b};
+const wSorted=()=>[...S.weights].sort((a,b)=>a.d<b.d?-1:1);
+const BADGES=()=>{const t=totals(),b=best(),ws=wSorted(),mx=Math.max(W0,...ws.map(w=>w.w));return[
+['첫 훈련',t.wk>=1],['완벽한 하루',t.perfect>=1],['3일 연속',b>=3],['7일 연속',b>=7],['14일 연속',b>=14],['훈련 10회',t.wk>=10],['+1kg',mx>=W0+1],['61kg 돌파',mx>=61],['63kg 돌파',mx>=63],['목표 65kg',mx>=65]]};
+let lastLv=null;
+const $=id=>document.getElementById(id);
+function render(){
+const t=totals(),L=lvOf(t.xp),sk=streak(),b=best();
+$('lv').textContent=L.l;$('rank').textContent=rankOf(L.l);
+const ri=rIdx(L.l);let rUp=false;
+if(ri!==lastR){$('avaFig').innerHTML=fig(ri,1);$('gal').innerHTML=RK.map((r,i)=>'<div class="'+(i===ri?'cur':i>ri?'lock':'')+'">'+fig(i,0)+r[0]+'</div>').join('');
+if(lastR!==null&&ri>lastR){rUp=true;toast('랭크 업!',RK[ri][0]+'랭크 · '+RK[ri][3]);$('toast').insertAdjacentHTML('beforeend','<span class="tf">'+fig(ri,0)+'</span>')}lastR=ri}
+$('nextR').textContent=ri<5?'다음 모습: '+RK[ri+1][0]+'랭크 '+RK[ri+1][3]+' (Lv'+RK[ri+1][1]+')':'최종 모습 도달';
+$('xpFill').style.width=(100*L.rest/L.next)+'%';
+$('xpNow').textContent=L.rest+' / '+L.next+' XP';$('xpTot').textContent='누적 '+t.xp.toLocaleString()+' XP';
+$('streakT').textContent=sk?sk+'일 연속':'';
+const got=BADGES().filter(x=>x[1]);$('title').textContent=got.length?'칭호: '+got[got.length-1][0]:'칭호 없음 · 첫 퀘스트를 깨보세요';
+const ws=wSorted(),cw=ws.length?ws[ws.length-1].w:W0,dw=cw-W0;
+$('sW').textContent=cw.toFixed(1);setSub('sWs',(dw>=0?'+':'')+dw.toFixed(1)+'kg · 목표 65',dw>0?'up':dw<0?'dn':'');
+let gd=0,gn=0,gk=addD(TODAY,-6);while(gk<=TODAY){if(gk>=START){const gi=dayInfo(gk);gd+=gi.done;gn+=gi.need}gk=addD(gk,1)}
+const gp=gn?Math.round(100*gd/gn):0;$('sG').textContent=gp+'%';setSub('sGs','최근 7일 '+gd+'/'+gn,gp>=80?'up':gp<50&&gn?'dn':'');
+const ib=[...S.inbody].sort((a,c)=>a.d<c.d?-1:1),li=ib[ib.length-1],old=li&&(parse(TODAY)-parse(li.d))/864e5>45;
+if(li){$('sM').textContent=li.m.toFixed(1);setSub('sMs',(old?'재측정 필요 · ':'')+'목표 31',li.m>=31?'up':'');
+$('sF').textContent=li.f.toFixed(1)+'%';setSub('sFs',(old?li.d.slice(2).replace(/-/g,'.')+' 측정':'15% 이하 유지'),li.f>15?'dn':'')}
+else{$('sM').textContent='-';setSub('sMs','인바디 입력','');$('sF').textContent='-';setSub('sFs','인바디 입력','')}
+const y=addD(TODAY,-1),yi=dayInfo(y);
+$('warn').innerHTML=(y>=START&&!yi.all&&yi.need)?'<div class="warn">경고: 어제 필수 퀘스트 '+(yi.need-yi.done)+'개 미완료. 연속 기록이 끊겼어요. 오늘 전부 깨서 다시 시작하세요.</div>':'';
+if(lastLv!==null&&L.l>lastLv&&!rUp)toast('레벨 업!','Lv '+L.l+' · 랭크 '+rankOf(L.l));
+lastLv=L.l;
+$('chipLv').textContent=L.l;$('chipR').textContent=rankOf(L.l);renderToday();
+renderQuests();renderWorkout();renderWeight();renderHeat();
+}
+function renderToday(){const k=TODAY<START?START:TODAY,d=parse(k),i=dayInfo(k),dd=S.days[k]||{q:{}},p=dayPlan(k);
+$('tdDate').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')'+(TODAY<START?' · 시작일':'');
+$('tdNum').innerHTML=i.done+'<small> / '+i.need+'</small>';$('tdBar').style.width=(i.need?100*i.done/i.need:0)+'%';
+$('tdWk').textContent=p.t?(R[p.t].n+(p.req?'':' (선택)')):'휴식일';
+const left=quests(k).filter(q=>q.req&&!dd.q[q.id]);
+$('tdNext').innerHTML=left.length?left.slice(0,3).map(q=>{const m=/^\d\d:\d\d/.exec(q.sub);return '<dt>'+(m?m[0]:'오늘')+'</dt><dd>'+esc(q.t)+'</dd>'}).join(''):'<dt>완료</dt><dd>오늘 필수 퀘스트를 모두 깼어요</dd>';
+const b=$('qBadge');if(k===TODAY&&left.length){b.hidden=false;b.textContent=left.length}else b.hidden=true}
+function renderQuests(){
+const d=parse(view),qs=quests(view),dd=S.days[view]||{q:{}},i=dayInfo(view);
+$('dlabel').innerHTML=esc((d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')')+'<small>'+(view===TODAY?'오늘':view<TODAY?'지난 날 · 수정 가능':view===START?'시작일 · 내일부터 기록돼요':'미래')+'</small>';
+const mx=TODAY<START?START:TODAY;$('next').disabled=view>=mx;$('next').style.opacity=view>=mx?.35:1;$('prev').disabled=view<=START;$('prev').style.opacity=view<=START?.35:1;
+$('qcount').textContent='필수 '+i.done+'/'+i.need;
+let html='',g='';
+for(const q of qs){if(q.g!==g){g=q.g;html+=(html?'</ul>':'')+'<div class="qhead">'+g+'</div><ul class="ql">'}
+html+='<li><button class="q'+(dd.q[q.id]?' on':'')+(q.req?'':' opt')+'" data-q="'+q.id+'" aria-pressed="'+(dd.q[q.id]?'true':'false')+'"><span class="bx"></span><span class="t">'+esc(q.t)+'<small>'+esc(q.sub)+'</small></span><span class="xp">+'+q.xp+'</span></button></li>'}
+$('quests').innerHTML=html+'</ul>';
+const c=$('clear');c.className='clear'+(i.all?' ok':'');c.textContent=i.all?'일일 퀘스트 완료 · 보너스 +30 XP':'필수 퀘스트를 모두 깨면 보너스 +30 XP';
+}
+function renderWorkout(){
+const p=dayPlan(view),dd=S.days[view]||{q:{},wk:{}},el=$('workout');
+if(!p.t){$('wkSub').textContent='휴식일';$('wkDay').textContent='';el.innerHTML='<p class="rest">오늘은 쉬는 날이에요. 근육은 쉬면서 먹을 때 커져요. 가볍게 걷기나 스트레칭 10분이면 충분해요.</p>';return}
+const t=(p.alt&&dd.wk&&dd.wk.t)||p.t,r=R[t],two=view<THREE_SET;
+$('wkSub').textContent=r.n+(two?' · 1~2주차 2세트':'');const vd=parse(view);$('wkDay').textContent=(vd.getMonth()+1)+'월 '+vd.getDate()+'일 ('+WD[vd.getDay()]+') 기준 · 퀘스트 탭에서 날짜를 바꿀 수 있어요';
+let h=p.alt?'<div class="wsel"><button class="btn'+(t==='A'?' on':'')+'" data-wt="A">평일 A</button><button class="btn'+(t==='B'?' on':'')+'" data-wt="B">평일 B</button></div>':'';
+const ex=(dd.wk&&dd.wk.ex)||{};
+h+=r.ex.map((e,j)=>{const id=t+j,v=ex[id]||{},last=lastW(t,j,view);return '<div class="ex"><div class="n">'+esc(e[0])+'<small>'+(two?2:e[1])+'×'+esc(e[2])+' · '+(last?'지난번 '+esc(last):'시작 '+esc(e[3]))+'</small></div><input inputmode="decimal" data-ew="'+id+'" value="'+esc(v.w||'')+'" placeholder="kg" aria-label="'+esc(e[0])+' 무게"><button class="tick'+(v.d?' on':'')+'" data-ed="'+id+'" aria-label="'+esc(e[0])+' 완료">'+(v.d?'✓':'')+'</button></div>'}).join('');
+h+='<p class="note">마지막 세트까지 12회가 편하면 다음엔 무게를 올리세요. 전부 체크하면 훈련 퀘스트가 자동 완료돼요.</p>';
+el.innerHTML=h;
+}
+function lastW(t,j,before){const ks=Object.keys(S.days).filter(k=>k<before).sort().reverse();for(const k of ks){const w=S.days[k].wk;if(w&&w.ex&&w.ex[t+j]&&w.ex[t+j].w)return w.ex[t+j].w+'kg'}return ''}
+let drawW=()=>{};
+function renderWeight(){
+const ws=wSorted(),cur=ws.length?ws[ws.length-1].w:W0;
+$('wCur').innerHTML=cur.toFixed(1)+'<small> kg</small>';
+const days=(parse(GOAL_D)-parse(W_START))/864e5,el=Math.max(0,(parse(TODAY)-parse(W_START))/864e5),tg=W0+(WG-W0)*Math.min(1,el/days);
+$('wGoal').textContent='오늘 목표 '+tg.toFixed(1)+'kg · 남은 '+Math.max(0,WG-cur).toFixed(1)+'kg';
+const s=$('wChart');
+drawW=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:36,r:12,t:12,b:24},lo=Math.min(57,...ws.map(w=>w.w))-.5,hi=66;
+const x=k=>m.l+(W-m.l-m.r)*((parse(k)-parse(W_START))/864e5)/days,y=v=>m.t+(H-m.t-m.b)*(hi-v)/(hi-lo);
+let g='';for(let v=Math.ceil(lo);v<=hi;v+=(W<520?2:1))g+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#14233f"/><text x="'+(m.l-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
+g+='<line x1="'+x(W_START)+'" y1="'+y(W0)+'" x2="'+x(GOAL_D)+'" y2="'+y(WG)+'" stroke="#ffd66b" stroke-dasharray="5 5" stroke-width="2"/>';
+g+='<text x="'+(W-m.r)+'" y="'+(y(WG)-8)+'" text-anchor="end" style="fill:#ffd66b">목표 65</text>';
+['2026-12-01','2027-01-01','2027-02-01'].forEach((k,i)=>{g+='<text x="'+x(k)+'" y="'+(H-6)+'" text-anchor="middle">'+['12월','1월','2월'][i]+'</text>'});
+if(ws.length){g+='<polyline fill="none" stroke="#4fb4ff" stroke-width="3" points="'+ws.map(w=>x(w.d)+','+y(w.w)).join(' ')+'" style="filter:drop-shadow(0 0 4px #4fb4ff)"/>';g+=ws.map(w=>'<circle cx="'+x(w.d)+'" cy="'+y(w.w)+'" r="4" fill="#070b14" stroke="#4fb4ff" stroke-width="2"/>').join('')}
+s.innerHTML=g};
+drawW();
+}
+const roW=new ResizeObserver(()=>drawW());roW.observe($('wChart'));
+function renderHeat(){
+let k=addD(TODAY,-34);const st=parse(k).getDay();let h=WD.map(w=>'<div class="h wd">'+w+'</div>').join('');
+for(let i=0;i<st;i++)h+='<div class="h" style="visibility:hidden"></div>';
+let perfect=0;for(let i=0;i<35;i++){const inf=dayInfo(k),r=k<START?0:inf.ratio;if(inf.all&&k>=START)perfect++;
+const bg=r?'rgba(79,180,255,'+(0.15+0.75*r).toFixed(2)+')':'#0a1222';h+='<div class="h'+(k===TODAY?' today':'')+'" style="background:'+bg+(inf.all?';border-color:#6dffb4':'')+'" title="'+k+'">'+parse(k).getDate()+'</div>';k=addD(k,1)}
+$('heat').innerHTML=h;$('heatSub').textContent='완벽한 날 '+perfect+'일';
+$('badges').innerHTML=BADGES().map(([n,o])=>'<span class="bd'+(o?' on':'')+'">'+esc(n)+'</span>').join('');
+}
+function toast(a,b){const t=$('toast');t.innerHTML='<b>'+esc(a)+'</b>'+esc(b);t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+function changed(){render();queueSave()}
+document.addEventListener('click',e=>{
+const tb=e.target.closest('[data-tab],[data-go]');if(tb){showTab(tb.dataset.tab||tb.dataset.go);return}
+const q=e.target.closest('[data-q]');if(q){const d=day(view),id=q.dataset.q,was=dayInfo(view).all;d.q[id]=d.q[id]?0:1;changed();if(!was&&dayInfo(view).all)toast('일일 퀘스트 완료','보너스 +30 XP');return}
+const wt=e.target.closest('[data-wt]');if(wt){day(view).wk.t=wt.dataset.wt;changed();return}
+const ed=e.target.closest('[data-ed]');if(ed){const d=day(view);d.wk.ex=d.wk.ex||{};const v=d.wk.ex[ed.dataset.ed]=d.wk.ex[ed.dataset.ed]||{};v.d=v.d?0:1;
+const p=dayPlan(view),t=(p.alt&&d.wk.t)||p.t,all=R[t].ex.every((_,j)=>d.wk.ex[t+j]&&d.wk.ex[t+j].d);if(all&&!d.q.x){d.q.x=1;toast('훈련 완료',R[t].n+' +50 XP')}changed();return}
+});
+document.addEventListener('change',e=>{const w=e.target.closest('[data-ew]');if(w){const d=day(view);d.wk.ex=d.wk.ex||{};(d.wk.ex[w.dataset.ew]=d.wk.ex[w.dataset.ew]||{}).w=w.value.replace(/[^0-9.]/g,'').slice(0,6);queueSave()}});
+$('prev').onclick=()=>{if(view>START){view=addD(view,-1);render()}};
+$('next').onclick=()=>{if(view<(TODAY<START?START:TODAY)){view=addD(view,1);render()}};
+$('wDate').value=TODAY;
+$('wForm').onsubmit=e=>{e.preventDefault();const v=parseFloat($('wVal').value),d=$('wDate').value;if(!d||!(v>30&&v<150))return;
+S.weights=S.weights.filter(w=>w.d!==d);S.weights.push({d,w:Math.round(v*10)/10});$('wVal').value='';changed();toast('체중 기록',v.toFixed(1)+'kg')};
+$('ibDate').value=TODAY;
+$('ibForm').onsubmit=e=>{e.preventDefault();const m=parseFloat($('ibM').value),f=parseFloat($('ibF').value),d=$('ibDate').value;if(!d||!(m>10&&m<60)||!(f>2&&f<50))return;
+S.inbody=S.inbody.filter(x=>x.d!==d);S.inbody.push({d,m:Math.round(m*10)/10,f:Math.round(f*10)/10});$('ibM').value='';$('ibF').value='';changed();toast('인바디 기록','골격근 '+m.toFixed(1)+'kg · 체지방 '+f.toFixed(1)+'%')};
+function showTab(n){for(const t of document.querySelectorAll('.tab'))t.classList.toggle('on',t.id==='t-'+n);for(const b of document.querySelectorAll('.tabs button'))b.classList.toggle('on',b.dataset.tab===n);window.scrollTo(0,0);drawW();try{sessionStorage.setItem('cold-tab',n)}catch(e){}}
+try{const st=sessionStorage.getItem('cold-tab');if(st)showTab(st)}catch(e){}
+$('bkCopy').onclick=async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('백업 복사됨','메모 앱 등에 붙여넣어 두세요')}catch(e){$('bkTxt').value=t;$('bkTxt').select();toast('복사 준비','아래 칸의 글자를 직접 복사하세요')}};
+if(window.claude?.use)$('bkFile').hidden=true;
+$('bkFile').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='육성시스템-백업-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();toast('파일 저장','다운로드 폴더를 확인하세요')}catch(e){toast('파일 저장 안 됨','기록 복사를 써주세요')}};
+$('bkLoad').onclick=()=>{const v=$('bkTxt').value.trim();if(!v)return;try{const o=JSON.parse(v);if(!o||!o.days)throw 0;load(o);$('bkTxt').value='';changed();toast('불러오기 완료','기록을 복원했어요')}catch(e){toast('불러오기 실패','복사한 기록 전체를 붙여넣었는지 확인하세요')}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key(new Date())!==TODAY)location.reload()});
+try{if('serviceWorker' in navigator&&window.top===window&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js')}catch(e){}
+function setSave(t){$('save').textContent=t}
+function queueSave(){clearTimeout(saveT);setSave('저장 중…');saveT=setTimeout(doSave,700)}
+async function doSave(){const s=JSON.stringify(S);try{localStorage.setItem('cold-lvup',s)}catch(e){}
+if(dbRef){try{await dbRef.set({s});setSave('저장됨 · 모든 기기에서 이어짐');return}catch(e){}}
+setSave(mode==='db'?'클라우드 저장 실패 · 이 기기에만 저장됨':'이 기기에만 저장됨')}
+function load(obj){try{const o=typeof obj==='string'?JSON.parse(obj):obj;if(o&&o.days){S=o;S.weights=S.weights||[];if(!S.inbody)S.inbody=[]}}catch(e){}}
+try{const l=localStorage.getItem('cold-lvup');if(l)load(l)}catch(e){}
+window.claude?.hot?.snapshot?.(()=>S);
+render();setSave('이 기기에만 저장됨');
+(async()=>{try{if(!window.claude?.use)return;const timer=setTimeout(()=>setSave('클라우드 연결 안 됨 · 이 기기에만 저장됨'),10000);
+const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user){clearTimeout(timer);return}
+const id=await user.id();if(!id){clearTimeout(timer);return}
+dbRef=db.collection('data/users/'+id).doc('save');mode='db';
+const snap=await dbRef.get();clearTimeout(timer);
+const data=snap&&typeof snap.data==='function'?snap.data():snap;
+if(data&&data.s){load(data.s);render()}else{doSave()}
+setSave('저장됨 · 모든 기기에서 이어짐')}catch(e){setSave('이 기기에만 저장됨')}})();
+}
+</script>
+</body>
+</html>
