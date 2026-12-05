@@ -204,6 +204,12 @@ main{max-width:560px;margin:0 auto;padding:calc(var(--sat) + 70px) max(16px,env(
 .mmap span{display:block;text-align:center;font-size:12px;color:var(--dim)}
 .leg{display:flex;gap:14px;justify-content:center;font-size:13px;color:var(--dim);margin-top:8px}
 .leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+
+.sheet ol.stp{list-style:none;padding:0;counter-reset:s;gap:10px}
+.stp li{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr);gap:12px;align-items:center;background:#0a1222;border:1px solid #16264a;border-radius:12px;padding:8px;counter-increment:s}
+.stp li.noimg{grid-template-columns:minmax(0,1fr)}
+.stp li .tx::before{content:counter(s)". ";font:700 15px "Chakra Petch";color:var(--glow)}
+.stp svg{width:100%;height:auto;display:block;background:#070d1a;border-radius:8px}
 .feel{margin-top:10px;font-size:15px;background:rgba(109,255,180,.07);border:1px solid rgba(109,255,180,.35);border-radius:10px;padding:10px 12px}
 
 .note{font-size:13px;color:var(--dim);margin-top:10px}
@@ -286,13 +292,13 @@ main{max-width:560px;margin:0 auto;padding:calc(var(--sat) + 70px) max(16px,env(
 .toast .tf{width:90px;height:120px;display:block;margin:6px auto 0}
 .toast .tf svg{width:100%;height:100%}
 </style>
-<div class="shbg" id="shbg"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="qfah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4fb4ff"/></marker></defs></svg><div class="shbg" id="shbg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab"></div>
 <div class="hd"><h3 id="shT"></h3><button class="x" id="shX" aria-label="닫기">×</button></div>
 <div class="mmap" id="shMap"></div>
 <div class="leg"><span><i style="background:#6dffb4"></i>주 자극</span><span><i style="background:rgba(109,255,180,.4)"></i>보조</span></div>
 <div class="feel" id="shFeel"></div>
-<h4>이렇게 해요</h4><ol id="shHow"></ol>
+<h4>이렇게 해요</h4><ol class="stp" id="shHow"></ol>
 <h4>주의할 점</h4><ul class="warn2" id="shWarn"></ul>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -536,8 +542,52 @@ const MUS={front:[['fdelt','<ellipse cx="33" cy="58" rx="8" ry="7"/><ellipse cx=
 back:[['traps','<ellipse cx="60" cy="50" rx="16" ry="6"/>'],['rdelt','<ellipse cx="33" cy="58" rx="8" ry="7"/><ellipse cx="87" cy="58" rx="8" ry="7"/>'],['lats','<ellipse cx="47" cy="80" rx="10" ry="16"/><ellipse cx="73" cy="80" rx="10" ry="16"/>'],['triceps','<ellipse cx="28" cy="82" rx="5" ry="11"/><ellipse cx="92" cy="82" rx="5" ry="11"/>'],['lowback','<rect x="54" y="94" width="12" height="18" rx="4"/>'],['glutes','<ellipse cx="51" cy="124" rx="10" ry="9"/><ellipse cx="69" cy="124" rx="10" ry="9"/>'],['hams','<ellipse cx="50" cy="157" rx="8" ry="21"/><ellipse cx="70" cy="157" rx="8" ry="21"/>'],['calves','<ellipse cx="50" cy="198" rx="6" ry="13"/><ellipse cx="70" cy="198" rx="6" ry="13"/>']]};
 const BODY='<g fill="#16233f"><circle cx="60" cy="24" r="13"/><rect x="54" y="35" width="12" height="10"/><rect x="38" y="46" width="44" height="72" rx="14"/><rect x="22" y="52" width="12" height="62" rx="6"/><rect x="86" y="52" width="12" height="62" rx="6"/><rect x="41" y="112" width="18" height="110" rx="8"/><rect x="61" y="112" width="18" height="110" rx="8"/></g>';
 function mmap(e,side){return '<div><svg viewBox="0 0 120 230" aria-hidden="true">'+BODY+MUS[side].map(([id,sh])=>'<g fill="'+(e.p.includes(id)?'#6dffb4':e.s.includes(id)?'rgba(109,255,180,.4)':'#22345a')+'"'+(e.p.includes(id)?' style="filter:drop-shadow(0 0 4px #6dffb4)"':'')+'>'+sh+'</g>').join('')+'</svg><span>'+(side==='front'?'앞':'뒤')+'</span></div>'}
+
+const ST=(H,S,E,W,P,K,A,T)=>({H,S,E,W,P,K,A,T});
+const POSE={
+'스미스머신 스쿼트':[
+{j:ST([78,30],[76,44],[64,58],[72,42],[78,84],[80,112],[80,140],[94,140]),eq:'smith',bar:[74,42],note:'grip'},
+{j:ST([80,30],[78,44],[66,58],[74,42],[82,84],[88,112],[90,140],[104,140]),eq:'smith',bar:[76,42],arr:[80,132,98,132],dash:[76,40,76,140]},
+{j:ST([80,30],[78,44],[66,58],[74,42],[82,84],[88,112],[90,140],[104,140]),eq:'smith',bar:[76,42],glow:[80,70,10]},
+{j:ST([88,64],[80,76],[68,88],[78,72],[70,112],[102,112],[90,140],[104,140]),eq:'smith',bar:[78,72],arr:[60,46,60,96]},
+{j:ST([80,30],[78,44],[66,58],[74,42],[82,84],[88,112],[90,140],[104,140]),eq:'smith',bar:[76,42],arr:[60,100,60,50]}],
+'덤벨 루마니안 데드리프트':[
+{j:ST([81,32],[80,46],[80,66],[82,84],[80,84],[81,112],[80,140],[94,140]),eq:'db'},
+{j:ST([80,33],[79,47],[79,67],[81,85],[78,86],[85,113],[80,140],[94,140]),eq:'db',glow:[85,113,6]},
+{j:ST([106,56],[96,66],[95,84],[94,100],[64,86],[80,114],[80,140],[94,140]),eq:'db',arr:[56,78,44,78]},
+{j:ST([108,80],[97,84],[97,104],[96,120],[60,88],[79,115],[80,140],[94,140]),eq:'db',hl:[60,88,79,115]},
+{j:ST([81,32],[80,46],[80,66],[82,84],[80,84],[81,112],[80,140],[94,140]),eq:'db',arr:[60,84,74,84],glow:[76,90,8]}],
+'레그프레스':[
+{j:ST([34,62],[40,76],[50,96],[62,106],[60,112],[82,92],[102,106],[104,94]),eq:'press',plate:106,glow:[46,90,10]},
+{j:ST([34,62],[40,76],[50,96],[62,106],[60,112],[82,92],[102,106],[104,94]),eq:'press',plate:106,glow:[104,100,7]},
+{j:ST([34,62],[40,76],[50,96],[62,106],[60,112],[76,84],[94,98],[96,86]),eq:'press',plate:98,arr:[120,96,104,96]},
+{j:ST([34,62],[40,76],[50,96],[62,106],[60,112],[90,104],[118,108],[120,96]),eq:'press',plate:122,arr:[104,120,132,120]}],
+'카프레이즈':[
+{j:ST([80,22],[80,36],[80,58],[81,78],[80,76],[80,102],[80,128],[94,128]),eq:'step'},
+{j:ST([80,12],[80,26],[80,48],[81,68],[80,66],[80,92],[80,118],[92,128]),eq:'step',arr:[64,110,64,92]},
+{j:ST([80,28],[80,42],[80,64],[81,84],[80,82],[80,108],[80,134],[92,128]),eq:'step',arr:[64,104,64,122]}],
+'벤치 레그레이즈':[
+{j:ST([30,98],[42,102],[30,90],[18,104],[80,102],[100,96],[122,100],[126,92]),eq:'bench'},
+{j:ST([30,98],[42,102],[30,90],[18,104],[80,102],[100,94],[120,100],[124,92]),eq:'bench',glow:[110,97,9]},
+{j:ST([30,98],[42,102],[30,90],[18,104],[80,102],[88,80],[94,56],[102,54]),eq:'bench',arr:[118,90,104,62]},
+{j:ST([30,98],[42,102],[30,90],[18,104],[80,102],[102,96],[124,94],[128,86]),eq:'bench',arr:[112,64,126,84]}]
+};
+function poseSvg(p){const j=p.j,L=(a,b,w,c)=>'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+(c||'#d7e4ff')+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+let s='<svg viewBox="0 0 160 150" aria-hidden="true"><line x1="6" y1="141" x2="154" y2="141" stroke="#22345a" stroke-width="2"/>';
+if(p.eq==='smith'){s+='<line x1="'+(p.bar[0])+'" y1="6" x2="'+(p.bar[0])+'" y2="141" stroke="#3a5486" stroke-width="3"/><circle cx="'+p.bar[0]+'" cy="'+p.bar[1]+'" r="15" fill="#22345a" stroke="#3a5486" stroke-width="2"/>'}
+if(p.eq==='step')s+='<rect x="66" y="128" width="40" height="13" fill="#2a3d63" rx="2"/>';
+if(p.eq==='bench')s+='<rect x="12" y="106" width="124" height="7" rx="3" fill="#2a3d63"/><rect x="24" y="113" width="6" height="28" fill="#2a3d63"/><rect x="118" y="113" width="6" height="28" fill="#2a3d63"/>';
+if(p.eq==='press')s+='<path d="M24 58 L50 118 L72 118" fill="none" stroke="#2a3d63" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><line x1="'+p.plate+'" y1="74" x2="'+p.plate+'" y2="126" stroke="#3a5486" stroke-width="6" stroke-linecap="round"/>';
+if(p.dash)s+='<line x1="'+p.dash[0]+'" y1="'+p.dash[1]+'" x2="'+p.dash[2]+'" y2="'+p.dash[3]+'" stroke="#ffd66b" stroke-width="1.5" stroke-dasharray="3 3"/>';
+if(p.glow)s+='<circle cx="'+p.glow[0]+'" cy="'+p.glow[1]+'" r="'+p.glow[2]+'" fill="rgba(109,255,180,.35)"/>';
+s+=L(j.P,j.K,9)+L(j.K,j.A,8)+L(j.A,j.T,5)+L(j.S,j.P,13)+L(j.S,j.E,6)+L(j.E,j.W,6)+'<circle cx="'+j.H[0]+'" cy="'+j.H[1]+'" r="9" fill="#d7e4ff"/>';
+if(p.hl)s+=L([p.hl[0],p.hl[1]],[p.hl[2],p.hl[3]],5,'#6dffb4');
+if(p.eq==='db')s+='<rect x="'+(j.W[0]-9)+'" y="'+(j.W[1]-4)+'" width="18" height="8" rx="3" fill="#ffd66b"/>';
+if(p.eq==='smith')s+='<circle cx="'+p.bar[0]+'" cy="'+p.bar[1]+'" r="4" fill="#ffd66b"/>';
+if(p.arr)s+='<line x1="'+p.arr[0]+'" y1="'+p.arr[1]+'" x2="'+p.arr[2]+'" y2="'+p.arr[3]+'" stroke="#4fb4ff" stroke-width="3" marker-end="url(#qfah)"/>';
+return s+'</svg>'}
 function openEx(n){const e=EXI[n];if(!e)return;$('shT').textContent=n;$('shMap').innerHTML=mmap(e,'front')+mmap(e,'back');$('shFeel').textContent='자극 느낄 곳: '+e.feel;
-$('shHow').innerHTML=e.how.map(t=>'<li>'+esc(t)+'</li>').join('');$('shWarn').innerHTML=e.warn.map(t=>'<li>'+esc(t)+'</li>').join('');
+const ps=POSE[n]||[];$('shHow').innerHTML=e.how.map((t,i)=>ps[i]?'<li>'+poseSvg(ps[i])+'<span class="tx">'+esc(t)+'</span></li>':'<li class="noimg"><span class="tx">'+esc(t)+'</span></li>').join('');$('shWarn').innerHTML=e.warn.map(t=>'<li>'+esc(t)+'</li>').join('');
 $('shbg').classList.add('on');$('sheet').classList.add('on');$('sheet').scrollTop=0;$('shX').focus()}
 function closeEx(){$('shbg').classList.remove('on');$('sheet').classList.remove('on')}
 $('shX').onclick=closeEx;$('shbg').onclick=closeEx;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEx()});
