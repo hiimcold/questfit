@@ -1,6 +1,6 @@
 {
-  "name": "나 혼자만 레벨업",
-  "short_name": "나 혼자만 레벨업",
+  "name": "퀘스핏 QUESTFIT",
+  "short_name": "퀘스핏",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
