@@ -1,0 +1,25 @@
+name: 아침 알림
+on:
+  schedule:
+    - cron: '30 21 * * *'   # 매일 06:30 (한국 시간)
+  workflow_dispatch:
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install web-push@3.6.7
+      - name: 알림 보내기
+        env:
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+        run: |
+          node -e "
+          const wp=require('web-push');
+          wp.setVapidDetails('https://hiimcold.github.io/questfit/',process.env.VAPID_PUBLIC_KEY,process.env.VAPID_PRIVATE_KEY);
+          wp.sendNotification(JSON.parse(process.env.PUSH_SUBSCRIPTION),JSON.stringify({title:'퀘스핏',body:'좋은 아침이에요 :) 아침 공복 몸무게 측정하고 저에게 알려주세요',url:'./#log'}),{TTL:3600})
+            .then(r=>console.log('sent',r.statusCode)).catch(e=>{console.error(e.statusCode,e.body);process.exit(1)});
+          "

@@ -222,6 +222,12 @@ main{max-width:560px;margin:0 auto;padding:calc(var(--sat) + 70px) max(16px,env(
 <div class="heat" id="heat"></div>
 <div class="badges" id="badges"></div>
 </section>
+<section class="win bk" aria-label="알림">
+<h2>아침 알림 <small>매일 6시 반, 퀘스핏 아이콘으로</small></h2>
+<p class="note" id="ntInfo" style="margin-top:0">홈 화면에 추가한 퀘스핏 앱에서 켤 수 있어요.</p>
+<div class="row"><button class="btn" id="ntOn" type="button">알림 켜기</button><button class="btn" id="ntCopy" type="button" hidden>알림 코드 복사</button></div>
+<textarea id="ntTxt" readonly hidden aria-label="알림 코드"></textarea>
+</section>
 <section class="win bk" aria-label="백업">
 <h2>백업 <small>폰을 바꾸거나 데이터를 지우기 전에</small></h2>
 <div class="row"><button class="btn" id="bkCopy" type="button">기록 복사</button><button class="btn" id="bkFile" type="button">파일로 저장</button><button class="btn" id="bkLoad" type="button">붙여넣은 기록 불러오기</button></div>
@@ -415,6 +421,21 @@ $('bkFile').onclick=()=>{try{const a=document.createElement('a');a.href=URL.crea
 $('bkLoad').onclick=()=>{const v=$('bkTxt').value.trim();if(!v)return;try{const o=JSON.parse(v);if(!o||!o.days)throw 0;load(o);$('bkTxt').value='';changed();toast('불러오기 완료','기록을 복원했어요')}catch(e){toast('불러오기 실패','복사한 기록 전체를 붙여넣었는지 확인하세요')}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key(new Date())!==TODAY)location.reload()});
 try{if('serviceWorker' in navigator&&window.top===window&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js')}catch(e){}
+const VAPID='BBMeECXKIG3IVu5DSUgPko3vIIpAZfqjhhBf-Qh0328Uk07BRHVGwUVG81hDjb188oZAY0RcCaxhQLqlNf7bddY';
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ntShow=t=>{$('ntTxt').value=t;$('ntTxt').hidden=false;$('ntCopy').hidden=false};
+try{const sv=localStorage.getItem('qf-sub');if(sv){$('ntInfo').textContent='알림이 켜져 있어요. 코드를 GitHub에 등록했다면 매일 6시 반에 와요.';ntShow(sv)}}catch(e){}
+if(!standalone&&!window.claude)$('ntInfo').textContent='사파리에서 공유 → 홈 화면에 추가한 뒤, 그 앱을 열어서 알림을 켜주세요.';
+$('ntOn').onclick=async()=>{try{
+if(!('serviceWorker' in navigator)||!('PushManager' in window)){toast('알림 불가','홈 화면에 추가한 앱에서 다시 시도하세요');return}
+const p=await Notification.requestPermission();if(p!=='granted'){toast('알림 꺼짐','설정에서 퀘스핏 알림을 허용해 주세요');return}
+const reg=await navigator.serviceWorker.ready;const k=Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
+const t=JSON.stringify(sub);try{localStorage.setItem('qf-sub',t)}catch(e){}ntShow(t);
+$('ntInfo').textContent='알림이 켜졌어요. 아래 코드를 복사해서 Claude에게 알려준 대로 GitHub에 등록하면 끝이에요.';
+reg.showNotification('퀘스핏',{body:'알림이 켜졌어요. 내일 아침 6시 반에 만나요 :)',icon:'icon-192.png'})}catch(e){toast('알림 켜기 실패',String(e&&e.message||e).slice(0,60))}};
+$('ntCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('ntTxt').value);toast('복사됨','GitHub에 붙여넣으세요')}catch(e){$('ntTxt').select();toast('직접 복사','칸의 글자를 길게 눌러 복사하세요')}};
+if(location.hash==='#log')showTab('log');
 function setSave(t){$('save').textContent=t}
 function queueSave(){clearTimeout(saveT);setSave('저장 중…');saveT=setTimeout(doSave,700)}
 async function doSave(){const s=JSON.stringify(S);try{localStorage.setItem('cold-lvup',s)}catch(e){}
