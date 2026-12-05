@@ -29,12 +29,12 @@ input{-webkit-user-select:text;user-select:text}
 .num{font-family:"Chakra Petch",monospace;font-variant-numeric:tabular-nums}
 h1,h2{font-family:"Black Han Sans",sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
-#splash{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:18px;background:radial-gradient(600px 400px at 50% 45%,#12305a,transparent 70%),var(--bg);transition:opacity .45s ease,visibility .45s}
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:18px;background:radial-gradient(600px 400px at 50% 45%,#12305a,transparent 70%),var(--bg);transition:opacity .7s ease,visibility .7s}
 #splash.out{opacity:0;visibility:hidden}
-#splash img{width:112px;height:112px;border-radius:26px;box-shadow:0 0 40px rgba(79,240,168,.35),0 0 80px rgba(26,163,255,.3);animation:pop .7s cubic-bezier(.2,1.4,.4,1)}
+#splash img{width:112px;height:112px;border-radius:26px;box-shadow:0 0 40px rgba(79,240,168,.35),0 0 80px rgba(26,163,255,.3);animation:pop 1s cubic-bezier(.2,1.4,.4,1)}
 #splash b{font:400 30px "Black Han Sans",sans-serif;letter-spacing:.02em}
 #splash .ld{width:120px;height:4px;border-radius:2px;background:#14233f;overflow:hidden}
-#splash .ld i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ff0a8,#1aa3ff);animation:load 1s ease-out forwards}
+#splash .ld i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ff0a8,#1aa3ff);animation:load 2.2s cubic-bezier(.3,.1,.3,1) forwards}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 @keyframes load{to{width:100%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -463,7 +463,7 @@ st.sub=JSON.stringify(sub);try{localStorage.setItem('qf-nt',JSON.stringify(st))}
 $('ntInfo').textContent='알림이 켜졌어요. 아래 3개를 하나씩 복사해서 GitHub 비밀 값에 같은 이름으로 등록하세요.';
 reg.showNotification('퀘스핏',{body:'알림이 켜졌어요. 내일 아침 6시 반에 만나요 :)',icon:'icon-192.png'})}catch(e){toast('알림 켜기 실패',String(e&&e.message||e).slice(0,60))}};
 if(location.hash==='#log')showTab('log');
-setTimeout(()=>{const sp=document.getElementById('splash');sp.classList.add('out');setTimeout(()=>sp.remove(),500)},1150);
+setTimeout(()=>{const sp=document.getElementById('splash');sp.classList.add('out');setTimeout(()=>sp.remove(),800)},2500);
 function setSave(t){$('save').textContent=t}
 function queueSave(){clearTimeout(saveT);setSave('저장 중…');saveT=setTimeout(doSave,700)}
 async function doSave(){const s=JSON.stringify(S);try{localStorage.setItem('cold-lvup',s)}catch(e){}
